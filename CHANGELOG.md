@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Windows: files did not open at all, not even from the right-click menu. The extension now waits
+  for the launcher, falls back to `cmd /c start` when PowerShell fails, and shows an error
+  message if nothing could open the file.
+
+### Changed
+
+- CI runs on Ubuntu and Windows; macOS is tested locally by a `pre-push` hook.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added
