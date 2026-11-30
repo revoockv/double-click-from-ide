@@ -1,9 +1,19 @@
+<p align="center">
+  <img src="images/icon.png" width="128" alt="Double Click Open icon: a mouse with two waves">
+</p>
+
 # Double Click Open
 
 Double-click a file in the VS Code sidebar file tree to open it right away in the app your
 system uses for that file type. Nothing else opens in between: no file manager, no
 Windows Explorer, no Finder. A `.pdf` opens in your PDF viewer, a `.psd` in Photoshop, a `.docx` in Word. You can
 also pick an app yourself, either for all files or for one extension.
+
+<p align="center">
+  <img src="images/demo.gif" width="720" alt="Demo: a single click previews report.pdf in VS Code, a double-click opens it in the PDF viewer and closes the tab">
+</p>
+
+<sub>The animation is an illustration of the behaviour, not a screen recording.</sub>
 
 ## How it works
 
@@ -13,6 +23,14 @@ also pick an app yourself, either for all files or for one extension.
 | **Double-click a file** | The file opens in the external app, and the VS Code tab closes. |
 | Right-click → **Open in Default App** | The file opens in the external app. |
 | Right-click → **Set App Path...** | You choose the app for this extension or for all files. |
+
+Both commands are in the file tree's right-click menu:
+
+<p>
+  <img src="images/screenshots/open-in-default-app.png" width="300" alt="Right-click menu of a file with Open in Default App highlighted">
+  &nbsp;
+  <img src="images/screenshots/set-app-path.png" width="300" alt="Right-click menu of a file with Set App Path... highlighted">
+</p>
 
 The app used for a file is chosen in this order:
 
