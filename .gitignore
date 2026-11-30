@@ -5,6 +5,6 @@ out/
 .DS_Store
 .claude/
 
-# Local reference images
-*.jpg
-/image*.png
+# Local-only image generators
+scripts/generate-icon.py
+scripts/generate-demo.py
