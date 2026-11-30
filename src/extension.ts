@@ -18,18 +18,18 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     log,
     vscode.commands.registerCommand(
-      'doubleClickOpen.openInDefaultApp',
+      'doubleClickFromIde.openInDefaultApp',
       (uri?: vscode.Uri) => {
         const target = uri ?? vscode.window.activeTextEditor?.document.uri;
         if (!target) {
-          void vscode.window.showInformationMessage('Double Click Open: no file selected.');
+          void vscode.window.showInformationMessage('Double Click from IDE: no file selected.');
           return;
         }
         return openWithConfiguredApp(target);
       },
     ),
-    vscode.commands.registerCommand('doubleClickOpen.setAppPath', setAppPath),
-    vscode.commands.registerCommand('doubleClickOpen.resetAppPath', resetAppPath),
+    vscode.commands.registerCommand('doubleClickFromIde.setAppPath', setAppPath),
+    vscode.commands.registerCommand('doubleClickFromIde.resetAppPath', resetAppPath),
     watchDoubleClicks(openWithConfiguredApp),
     watchEnabledSetting(context),
   );

@@ -10,7 +10,7 @@ import { log } from './log';
 export function openExternally(uri: vscode.Uri, appPath?: string): Promise<void> {
   if (uri.scheme !== 'file') {
     void vscode.window.showWarningMessage(
-      `Double Click Open: only local files can be opened externally (got "${uri.scheme}").`,
+      `Double Click from IDE: only local files can be opened externally (got "${uri.scheme}").`,
     );
     return Promise.resolve();
   }
@@ -29,7 +29,7 @@ export function openExternally(uri: vscode.Uri, appPath?: string): Promise<void>
       log.error(`launch failed: ${error.message}`);
       const target = appPath?.trim() || 'the default app';
       void vscode.window.showErrorMessage(
-        `Double Click Open: could not open "${uri.fsPath}" with ${target}: ${error.message}`,
+        `Double Click from IDE: could not open "${uri.fsPath}" with ${target}: ${error.message}`,
       );
       resolve();
     });

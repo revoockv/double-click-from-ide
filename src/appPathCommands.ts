@@ -48,14 +48,14 @@ export async function setAppPath(uri?: vscode.Uri): Promise<void> {
 
   if (scope.kind === 'all') {
     await writeGlobal('appPath', app);
-    void vscode.window.showInformationMessage(`Double Click Open: all files now open with ${app}.`);
+    void vscode.window.showInformationMessage(`Double Click from IDE: all files now open with ${app}.`);
     return;
   }
 
   const apps = { ...readSettings().appsByExtension, [scope.extension]: app };
   await writeGlobal('appsByExtension', apps);
   void vscode.window.showInformationMessage(
-    `Double Click Open: ${scope.extension} files now open with ${app}.`,
+    `Double Click from IDE: ${scope.extension} files now open with ${app}.`,
   );
 }
 
@@ -70,7 +70,7 @@ export async function resetAppPath(uri?: vscode.Uri): Promise<void> {
   if (scope.kind === 'all') {
     await writeGlobal('appPath', undefined);
     void vscode.window.showInformationMessage(
-      'Double Click Open: files open with the system default app again.',
+      'Double Click from IDE: files open with the system default app again.',
     );
     return;
   }
@@ -83,6 +83,6 @@ export async function resetAppPath(uri?: vscode.Uri): Promise<void> {
   }
   await writeGlobal('appsByExtension', Object.keys(apps).length ? apps : undefined);
   void vscode.window.showInformationMessage(
-    `Double Click Open: ${scope.extension} files open with the default app again.`,
+    `Double Click from IDE: ${scope.extension} files open with the default app again.`,
   );
 }
