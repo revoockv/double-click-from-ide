@@ -1,4 +1,4 @@
-"""Draws the extension icon as pixel art and scales it up without smoothing.
+"""Draws the extension icon: a large supersampled render scaled down smoothly.
 
 A mouse with its buttons to the right; the left button is pressed (a
 flash on it) and two crescent waves stand to the right of it.
@@ -8,12 +8,12 @@ Usage: python3 scripts/generate-icon.py [output.png]   (needs Pillow)
 import math
 import sys
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 SIZE = 32  # design units; all geometry below is in these
-DETAIL = 4  # pixels per design unit: 4 -> a 128x128 pixel grid
+DETAIL = 16  # render pixels per design unit (512 px), scaled down to OUT
 RES = SIZE * DETAIL
-SCALE = 256 // RES
+OUT = 256
 
 # Palette: few colours, hard edges.
 FRAME_DARK = (24, 27, 33)
@@ -21,7 +21,7 @@ FRAME_LIGHT = (128, 138, 156)
 FRAME_SHADOW = (58, 64, 76)
 BG_TOP = (14, 30, 66)
 BG_BOTTOM = (7, 15, 36)
-HALO = (26, 52, 112)
+GLOW = (52, 110, 220)
 WAVE_INNER = (24, 78, 170)
 WAVE_MID = (86, 160, 236)
 WAVE_LIGHT = (176, 222, 255)
@@ -139,6 +139,10 @@ def background(y: int) -> tuple:
     return tuple(round(a + (b - a) * t) for a, b in zip(BG_TOP, BG_BOTTOM))
 
 
+def mix(a: tuple, b: tuple, t: float) -> tuple:
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
 def wave_colour(x: int, y: int):
     """Colour of a crescent wave pixel, or None."""
     px, py = design(x, y)
@@ -170,60 +174,59 @@ def wave_colour(x: int, y: int):
 def draw() -> Image.Image:
     img = Image.new('RGB', (RES, RES))
     px = img.load()
-    inside = range(2 * DETAIL, RES - 2 * DETAIL)
+    lo, hi = 2 * DETAIL, RES - 2 * DETAIL
 
     for y in range(RES):
+        colour = background(y)
         for x in range(RES):
-            px[x, y] = background(y)
+            px[x, y] = colour
 
-    shape = set()
-    mouse = {(x, y) for y in inside for x in inside if in_mouse(x, y)}
-
-    # Waves (never over the mouse).
-    for y in inside:
-        for x in inside:
+    mouse_mask = Image.new('L', (RES, RES), 0)
+    shape_mask = Image.new('L', (RES, RES), 0)
+    mm, sm = mouse_mask.load(), shape_mask.load()
+    waves = {}
+    for y in range(lo, hi):
+        for x in range(lo, hi):
+            if in_mouse(x, y):
+                mm[x, y] = sm[x, y] = 255
+                continue
             colour = wave_colour(x, y)
-            if colour and (x, y) not in mouse:
-                px[x, y] = colour
-                shape.add((x, y))
+            if colour:
+                waves[x, y] = colour
+                sm[x, y] = 255
 
-    # Mouse body.
+    # Soft glow under everything bright.
+    glow = shape_mask.filter(ImageFilter.GaussianBlur(DETAIL * 1.1)).load()
+    for y in range(lo, hi):
+        for x in range(lo, hi):
+            if glow[x, y] and not sm[x, y]:
+                px[x, y] = mix(px[x, y], GLOW, 0.85 * glow[x, y] / 255)
+
+    for (x, y), colour in waves.items():
+        px[x, y] = colour
+
+    # Mouse body with its outline.
     r = max(1, DETAIL // 2)
-    for x, y in mouse:
-        edge = any(
-            (x + dx, y + dy) not in mouse for dx in range(-r, r + 1) for dy in range(-r, r + 1)
-        )
-        px[x, y] = MOUSE_OUTLINE if edge else mouse_colour(*local(x, y))
-    shape |= mouse
+    inner = mouse_mask.filter(ImageFilter.MinFilter(2 * r + 1)).load()
+    for y in range(lo, hi):
+        for x in range(lo, hi):
+            if mm[x, y]:
+                px[x, y] = mouse_colour(*local(x, y)) if inner[x, y] else MOUSE_OUTLINE
 
     # Click flash: a small four-ray star on the left button.
     fu, fv = -0.42, 0.34
     fx = MOUSE_CENTRE[0] + (RIGHT[0] * fu + FRONT[0] * fv) * HALF_LENGTH
     fy = MOUSE_CENTRE[1] + (RIGHT[1] * fu + FRONT[1] * fv) * HALF_LENGTH
-    for y in inside:
-        for x in inside:
+    for y in range(int((fy - 2) * DETAIL), int((fy + 2) * DETAIL)):
+        for x in range(int((fx - 2) * DETAIL), int((fx + 2) * DETAIL)):
             ux, uy = design(x, y)
             dx, dy = abs(ux - fx), abs(uy - fy)
             dist = math.hypot(dx, dy)
-            ray = min(dx, dy) < 0.28 and max(dx, dy) < 1.5
-            if dist < 0.6 or ray:
+            ray = min(dx, dy) < 0.28 * (1 - max(dx, dy) / 1.5) + 0.06 and max(dx, dy) < 1.5
+            if dist < 0.55 or ray:
                 px[x, y] = FLASH
-            elif dist < 1.4 and (x, y) in mouse and px[x, y] == PRESSED:
-                px[x, y] = FLASH_GLOW
-
-    # Halo around everything bright.
-    reach = DETAIL
-    for y in inside:
-        for x in inside:
-            if (x, y) in shape:
-                continue
-            if any(
-                (x + dx, y + dy) in shape
-                for dx in range(-reach, reach + 1)
-                for dy in range(-reach, reach + 1)
-                if abs(dx) + abs(dy) <= reach
-            ):
-                px[x, y] = HALO
+            elif dist < 1.4 and mm[x, y] and inner[x, y]:
+                px[x, y] = mix(px[x, y], FLASH_GLOW, 1 - dist / 1.4)
 
     # Bevelled frame, one design unit per band.
     for y in range(RES):
@@ -234,10 +237,10 @@ def draw() -> Image.Image:
             elif band == 1:
                 px[x, y] = FRAME_LIGHT if min(x, y) < min(RES - 1 - x, RES - 1 - y) else FRAME_SHADOW
 
-    return img
+    return img.resize((OUT, OUT), Image.LANCZOS)
 
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else 'images/icon.png'
-    draw().resize((RES * SCALE, RES * SCALE), Image.NEAREST).save(out)
+    draw().save(out)
     print(f'wrote {out}')

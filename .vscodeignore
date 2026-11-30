@@ -15,3 +15,5 @@ scripts/**
 *.vsix
 .gitignore
 image.png
+image*.png
+images/screenshots/**

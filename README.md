@@ -18,6 +18,14 @@ also pick an app yourself, either for all files or for one extension.
 | Right-click → **Open in Default App** | The file opens in the external app. |
 | Right-click → **Set App Path...** | You choose the app for this extension or for all files. |
 
+Both commands are in the file tree's right-click menu:
+
+<p>
+  <img src="images/screenshots/open-in-default-app.png" width="300" alt="Right-click menu of a file with Open in Default App highlighted">
+  &nbsp;
+  <img src="images/screenshots/set-app-path.png" width="300" alt="Right-click menu of a file with Set App Path... highlighted">
+</p>
+
 The app used for a file is chosen in this order:
 
 1. `doubleClickOpen.appsByExtension` for the file's extension
