@@ -9,3 +9,5 @@ out/test/**
 eslint.config.mjs
 tsconfig.json
 node_modules/**
+scripts/**
+.githooks/**
