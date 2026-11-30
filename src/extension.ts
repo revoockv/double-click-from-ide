@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { watchDoubleClicks, warnIfPreviewDisabled } from './doubleClickWatcher';
 import { openExternally } from './opener';
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -14,7 +15,9 @@ export function activate(context: vscode.ExtensionContext): void {
         return openExternally(target);
       },
     ),
+    watchDoubleClicks((uri) => openExternally(uri)),
   );
+  warnIfPreviewDisabled();
 }
 
 export function deactivate(): void {
