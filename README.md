@@ -160,7 +160,7 @@ CI runs the same check (`scripts/check-git-rules.mjs`) on every push and pull re
 
 - **`ci.yml`** runs on every push and pull request:
   - git rules
-  - lint and unit tests on Ubuntu, macOS and Windows
+  - lint and unit tests on Ubuntu and Windows
   - a `.vsix` build, uploaded as a workflow artifact
 - **`release.yml`** runs on a `vX.Y.Z` tag:
   1. Runs the tests and checks that the tag matches `package.json`.
