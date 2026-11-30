@@ -33,8 +33,8 @@ The app used for a file is chosen in this order:
 | `doubleClickOpen.includedExtensions` | `[]` | Only these extensions open externally. Empty means all. |
 | `doubleClickOpen.excludedExtensions` | `[]` | These extensions never open externally. |
 | `doubleClickOpen.closeEditorAfterOpen` | `true` | Close the tab that the double-click opened. |
-| `doubleClickOpen.keepSingleClickTabs` | `true` | A single click opens a normal tab, not a preview the next click replaces. |
-| `doubleClickOpen.doubleClickThreshold` | `500` | Longest time between the two clicks, in ms. |
+| `doubleClickOpen.handleOpenTabs` | `true` | Also catch a double-click on a file that is already open in a normal tab. |
+| `doubleClickOpen.doubleClickThreshold` | `500` | How long, in ms, such a file waits for the second click. |
 
 Example: open only documents and images externally, and keep code in VS Code:
 
@@ -58,21 +58,31 @@ App path formats:
 - **Double Click Open: Set App Path...** asks whether the app is for all files or for the current extension, then opens a file picker.
 - **Double Click Open: Reset App Path to Default**
 
+## How the double-click is detected
+
+VS Code has no double-click event for its sidebar file tree. A double-click reaches VS Code as
+"open this file in a normal (pinned) tab", and the extension works from that:
+
+- **File with no tab.** The first click opens a preview, and the second click pins it. When a
+  preview turns into a normal tab and no edit caused it, that is a double-click. This works no
+  matter how long the preview has been open.
+- **File already open in a normal tab.** The first click only switches to that tab, so the
+  second click would be lost. The extension reopens the tab right away as a preview, in the same
+  place and with the same cursor. If no second click comes within `doubleClickThreshold` ms, the
+  tab becomes a normal tab again. You can turn this off with `handleOpenTabs`.
+
 ## Limitations
 
-- VS Code has no double-click event for its sidebar file tree. The extension watches preview tabs instead: a
-  preview tab that gets pinned within `doubleClickThreshold` ms counts as a double-click. Because
-  of this:
-  - `workbench.editor.enablePreview` must be on. If it is off, the extension turns it on the
-    first time it runs and shows a short notice, so it works right after install. If you turn
-    preview off again later, the extension asks before turning it back on. Uninstalling the
-    extension leaves preview on.
-  - If you turned preview off to keep single-click tabs, leave `keepSingleClickTabs` on. A tab
-    opened by a single click becomes a normal tab once the double-click window is over (about
-    0.5 s).
-  - The same goes for any preview tab you leave open longer than that window, for example while
-    browsing Quick Open results.
-  - A file that is already open in a pinned tab is not detected.
+- `workbench.editor.enablePreview` must be on. If it is off, the extension turns it on the first
+  time it runs and shows a short notice, so it works right after install. If you turn preview
+  off again later, the extension asks before turning it back on. Uninstalling the extension
+  leaves preview on.
+- A single click opens a preview tab, and the next single click replaces it (standard VS Code
+  behaviour).
+- Some things count as a double-click even though they are not one: pinning a preview tab
+  without editing it, by double-clicking its title or with **Keep Editor**, or opening it again
+  from Quick Open.
+- A file with unsaved changes is never opened externally.
 - Only local files (`file:` scheme). Files in Remote SSH, WSL or containers can't be opened by a
   local app.
 

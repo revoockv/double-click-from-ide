@@ -57,17 +57,17 @@
           "default": 500,
           "minimum": 100,
           "maximum": 2000,
-          "description": "Longest time in milliseconds between the two clicks of a double-click."
+          "description": "How long, in milliseconds, a file already open in a normal tab waits for the second click before its tab is normal again."
         },
         "doubleClickOpen.closeEditorAfterOpen": {
           "type": "boolean",
           "default": true,
           "description": "Close the VS Code tab that the double-click opened once the file is opened externally."
         },
-        "doubleClickOpen.keepSingleClickTabs": {
+        "doubleClickOpen.handleOpenTabs": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Keep the tab a single click opens as a normal tab (not a preview that the next click replaces), like `#workbench.editor.enablePreview#: false`. The tab is kept once the double-click window is over."
+          "markdownDescription": "Also catch a double-click on a file that is already open in a normal tab. On the first click the tab is reopened as a preview at the same place; with no second click it becomes a normal tab again after `#doubleClickOpen.doubleClickThreshold#` ms."
         },
         "doubleClickOpen.includedExtensions": {
           "type": "array",
@@ -129,7 +129,8 @@
     }
   },
   "scripts": {
-    "compile": "tsc -p .",
+    "clean": "node -e \"require('fs').rmSync('out',{recursive:true,force:true})\"",
+    "compile": "npm run clean && tsc -p .",
     "watch": "tsc -watch -p .",
     "lint": "eslint src",
     "test": "npm run compile && node --test \"out/test/**/*.test.js\"",
