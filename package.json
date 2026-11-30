@@ -26,7 +26,31 @@
   "activationEvents": [
     "onStartupFinished"
   ],
-  "contributes": {},
+  "contributes": {
+    "commands": [
+      {
+        "command": "doubleClickOpen.openInDefaultApp",
+        "title": "Open in Default App",
+        "category": "Double Click Open"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "doubleClickOpen.openInDefaultApp",
+          "when": "resourceScheme == file && !explorerResourceIsFolder",
+          "group": "navigation@90"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "doubleClickOpen.openInDefaultApp",
+          "when": "resourceScheme == file",
+          "group": "1_open@90"
+        }
+      ]
+    }
+  },
   "scripts": {
     "compile": "tsc -p .",
     "watch": "tsc -watch -p .",
