@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import * as vscode from 'vscode';
 import { buildLaunchCommand } from './launch';
+import { log } from './log';
 
 /**
  * Opens a local file outside VS Code: in the given app, or in the
@@ -16,6 +17,7 @@ export function openExternally(uri: vscode.Uri, appPath?: string): Promise<void>
 
   const launch = buildLaunchCommand(process.platform, uri.fsPath, appPath);
 
+  log.info(`launch: ${launch.command} ${launch.args.join(' ')}`);
   return new Promise((resolve) => {
     const child = spawn(launch.command, [...launch.args], {
       detached: true,
@@ -24,6 +26,7 @@ export function openExternally(uri: vscode.Uri, appPath?: string): Promise<void>
       env: launch.env ? { ...process.env, ...launch.env } : process.env,
     });
     child.once('error', (error) => {
+      log.error(`launch failed: ${error.message}`);
       const target = appPath?.trim() || 'the default app';
       void vscode.window.showErrorMessage(
         `Double Click Open: could not open "${uri.fsPath}" with ${target}: ${error.message}`,

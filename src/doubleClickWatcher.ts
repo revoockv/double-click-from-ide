@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { readSettings } from './config';
 import { DoubleClickDetector } from './doubleClickDetector';
 import { shouldOpenExternally } from './fileFilter';
+import { log } from './log';
 
 /** Extra wait after the double-click window before a single click's tab is kept. */
 const KEEP_DELAY_MARGIN_MS = 50;
@@ -19,12 +20,18 @@ function tabUri(tab: vscode.Tab): vscode.Uri | undefined {
   return undefined;
 }
 
+function describe(tab: vscode.Tab): string {
+  const kind = (tab.input as object | undefined)?.constructor?.name ?? 'none';
+  return `${tab.label} [${kind}] preview=${tab.isPreview} active=${tab.isActive} uri=${tabUri(tab)?.toString() ?? '-'}`;
+}
+
 /**
  * Turns the active preview tab showing `key` into a normal tab, so a single
  * click behaves as with "workbench.editor.enablePreview": false.
  */
 async function keepPreviewTab(key: string): Promise<void> {
   const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+  log.info(`keep: active tab ${tab ? describe(tab) : 'none'}`);
   if (tab?.isPreview && tabUri(tab)?.toString() === key) {
     await vscode.commands.executeCommand('workbench.action.keepEditor');
   }
@@ -51,6 +58,9 @@ export function watchDoubleClicks(
   }
 
   const listener = vscode.window.tabGroups.onDidChangeTabs(async (event) => {
+    event.opened.forEach((tab) => log.info(`opened: ${describe(tab)}`));
+    event.changed.forEach((tab) => log.info(`changed: ${describe(tab)}`));
+    event.closed.forEach((tab) => log.info(`closed: ${describe(tab)}`));
     for (const tab of event.closed) {
       const uri = tabUri(tab);
       if (uri) {
@@ -72,16 +82,22 @@ export function watchDoubleClicks(
 
     for (const tab of event.changed) {
       const uri = tabUri(tab);
-      if (!uri || tab.isPreview || !detector.pinned(uri.toString())) {
+      if (!uri || tab.isPreview) {
+        continue;
+      }
+      if (!detector.pinned(uri.toString())) {
+        log.info(`pinned, not a double-click: ${uri.toString()}`);
         continue;
       }
 
       const settings = readSettings();
+      log.info(`double-click: ${uri.toString()}`);
       if (
         !settings.enabled ||
         uri.scheme !== 'file' ||
         !shouldOpenExternally(uri.fsPath, settings.includedExtensions, settings.excludedExtensions)
       ) {
+        log.info('skipped by settings (enabled, scheme or extension filters)');
         continue;
       }
 

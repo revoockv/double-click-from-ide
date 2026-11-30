@@ -3,6 +3,7 @@ import { resetAppPath, setAppPath } from './appPathCommands';
 import { resolveAppPath } from './appResolver';
 import { readSettings } from './config';
 import { watchDoubleClicks } from './doubleClickWatcher';
+import { log } from './log';
 import { openExternally } from './opener';
 import { ensurePreviewEnabled, watchEnabledSetting } from './previewSetup';
 
@@ -13,7 +14,9 @@ function openWithConfiguredApp(uri: vscode.Uri): Promise<void> {
 }
 
 export function activate(context: vscode.ExtensionContext): void {
+  log.info(`activated, version ${context.extension.packageJSON.version}`);
   context.subscriptions.push(
+    log,
     vscode.commands.registerCommand(
       'doubleClickOpen.openInDefaultApp',
       (uri?: vscode.Uri) => {
