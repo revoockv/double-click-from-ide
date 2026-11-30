@@ -14,4 +14,3 @@ scripts/**
 *.jpg
 *.vsix
 .gitignore
-images/*.svg
