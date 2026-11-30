@@ -98,37 +98,3 @@ export function watchDoubleClicks(
     timers.clear();
   });
 }
-
-/**
- * Double-click detection relies on preview tabs. When they are off, offer to
- * turn them on; single-click tabs are still kept by `keepSingleClickTabs`.
- */
-export async function offerToEnablePreview(): Promise<void> {
-  const editorConfig = vscode.workspace.getConfiguration('workbench.editor');
-  if (editorConfig.get<boolean>('enablePreview', true) || !readSettings().enabled) {
-    return;
-  }
-
-  const enable = 'Enable';
-  const message = readSettings().keepSingleClickTabs
-    ? 'A single click will still open a normal tab, as now.'
-    : 'Single-click tabs will be replaced by the next click.';
-  const choice = await vscode.window.showWarningMessage(
-    `Double Click Open needs editor preview ("workbench.editor.enablePreview") to tell a double-click from a single click. ${message}`,
-    enable,
-    'Not Now',
-  );
-  if (choice !== enable) {
-    return;
-  }
-
-  // Write where the "false" comes from, so it is really overridden.
-  const inspected = editorConfig.inspect<boolean>('enablePreview');
-  const target =
-    inspected?.workspaceFolderValue === false
-      ? vscode.ConfigurationTarget.WorkspaceFolder
-      : inspected?.workspaceValue === false
-        ? vscode.ConfigurationTarget.Workspace
-        : vscode.ConfigurationTarget.Global;
-  await editorConfig.update('enablePreview', true, target);
-}

@@ -63,8 +63,10 @@ App path formats:
 - VS Code has no double-click event for its sidebar file tree. The extension watches preview tabs instead: a
   preview tab that gets pinned within `doubleClickThreshold` ms counts as a double-click. Because
   of this:
-  - `workbench.editor.enablePreview` must be on. If it is off, the extension offers to turn it
-    on.
+  - `workbench.editor.enablePreview` must be on. If it is off, the extension turns it on the
+    first time it runs and shows a short notice, so it works right after install. If you turn
+    preview off again later, the extension asks before turning it back on. Uninstalling the
+    extension leaves preview on.
   - If you turned preview off to keep single-click tabs, leave `keepSingleClickTabs` on. A tab
     opened by a single click becomes a normal tab once the double-click window is over (about
     0.5 s).
