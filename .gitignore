@@ -7,3 +7,4 @@ out/
 
 # Local reference images
 *.jpg
+/image.png

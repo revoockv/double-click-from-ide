@@ -32,21 +32,30 @@ MOUSE_MID = (196, 226, 252)
 MOUSE_SHADE = (120, 174, 232)
 MOUSE_LINE = (44, 92, 170)
 WHEEL = (24, 66, 150)
+STRIP = (226, 238, 250)
 PRESSED = (150, 214, 255)
 FLASH = (255, 255, 255)
 FLASH_GLOW = (200, 240, 255)
 
-# Mouse: centre, direction its buttons point to (screen y goes down), half sizes.
-MOUSE_CENTRE = (9.5, 16.5)
+# Mouse: centre, direction its buttons point to (screen y goes down), half length.
+MOUSE_CENTRE = (10.0, 16.5)
 HEADING = math.radians(0)
-HALF_WIDTH = 5.6
-HALF_LENGTH = 7.6
+HALF_LENGTH = 7.5
 FRONT = (math.cos(HEADING), math.sin(HEADING))
 RIGHT = (-FRONT[1], FRONT[0])  # the mouse's right-hand side
-BUTTONS_FROM = 0.0  # local v where the buttons start
 
-# Two upright crescents to the right, centred on the mouse.
-WAVE_CENTRE = MOUSE_CENTRE
+# Mouse outline, top view: (v, half width), both in half lengths; v = 1 is the
+# front (buttons), v = -1 the back. Narrow front, a waist, a wide palm rest.
+PROFILE = [
+    (1.00, 0.00), (0.985, 0.20), (0.95, 0.36), (0.90, 0.47), (0.82, 0.56),
+    (0.65, 0.64), (0.50, 0.66), (0.25, 0.63), (0.02, 0.60), (-0.29, 0.66),
+    (-0.60, 0.74), (-0.78, 0.70), (-0.90, 0.57), (-0.95, 0.46), (-0.985, 0.28),
+    (-1.00, 0.00),
+]
+LINE = 0.05  # half thickness of the drawn lines, in half lengths
+
+# Two upright crescents to the right, centred near the mouse.
+WAVE_CENTRE = (9.5, 16.5)
 WAVE_DIR = (1.0, 0.0)
 
 
@@ -56,17 +65,72 @@ def design(x: int, y: int) -> tuple:
 
 
 def local(x: int, y: int) -> tuple:
-    """Pixel centre in mouse coordinates: (u to the right, v to the front)."""
+    """Pixel centre in mouse coordinates, in half lengths: (u to the right, v to the front)."""
     px, py = design(x, y)
     dx, dy = px - MOUSE_CENTRE[0], py - MOUSE_CENTRE[1]
-    return dx * RIGHT[0] + dy * RIGHT[1], dx * FRONT[0] + dy * FRONT[1]
+    return (
+        (dx * RIGHT[0] + dy * RIGHT[1]) / HALF_LENGTH,
+        (dx * FRONT[0] + dy * FRONT[1]) / HALF_LENGTH,
+    )
+
+
+def half_width(v: float) -> float:
+    if not -1.0 <= v <= 1.0:
+        return 0.0
+    for (v1, w1), (v2, w2) in zip(PROFILE, PROFILE[1:]):
+        if v2 <= v <= v1:
+            return w2 + (w1 - w2) * (v - v2) / (v1 - v2)
+    return 0.0
 
 
 def in_mouse(x: int, y: int) -> bool:
-    """Rounded, slightly egg-shaped body: a bit narrower at the buttons."""
     u, v = local(x, y)
-    width = HALF_WIDTH * (1 - 0.12 * v / HALF_LENGTH)
-    return (abs(u) / width) ** 2.4 + (abs(v) / HALF_LENGTH) ** 2.4 <= 1
+    return abs(u) <= half_width(v)
+
+
+def palm_line(u: float) -> float:
+    """The curve between the buttons and the palm rest, bulging to the front."""
+    return -0.27 - 0.12 * (u / 0.65) ** 2
+
+
+def grip_inset(v: float) -> float:
+    """How far the side grips reach in from the outline."""
+    if not -0.95 < v < -0.05:
+        return 0.0
+    return 0.24 * math.sin(math.pi * (-v - 0.05) / 0.9)
+
+
+def mouse_colour(u: float, v: float):
+    """Colour of an inner mouse pixel (the outline is drawn separately)."""
+    # Centre strip with the scroll wheel.
+    strip_r, strip_bottom = 0.15, 0.10 + 0.15
+    if v >= strip_bottom:
+        strip = abs(u) - strip_r
+    else:
+        strip = math.hypot(u, v - strip_bottom) - strip_r
+    if ((u / 0.075) ** 2 + ((v - 0.58) / 0.17) ** 2) <= 1:
+        return WHEEL
+    if abs(strip) < LINE:
+        return MOUSE_OUTLINE
+    if strip < 0:
+        return STRIP
+
+    palm = palm_line(u)
+    if abs(v - palm) < LINE:
+        return MOUSE_OUTLINE
+    if abs(u) < LINE and palm < v < strip_bottom:
+        return MOUSE_OUTLINE  # line between the buttons
+
+    grip_edge = half_width(v) - grip_inset(v)
+    if grip_inset(v) > LINE:
+        if abs(abs(u) - grip_edge) < LINE:
+            return MOUSE_OUTLINE
+        if abs(u) > grip_edge:
+            return MOUSE_SHADE
+
+    if v < palm:
+        return MOUSE_MID
+    return PRESSED if u < 0 else MOUSE_LIGHT  # the left button is down
 
 
 def background(y: int) -> tuple:
@@ -88,7 +152,7 @@ def wave_colour(x: int, y: int):
         return None
     # Crescents: thickest in the middle, thin at the tips.
     taper = max(0.0, math.cos(angle * 1.45)) ** 0.7
-    for radius, width in ((11.2, 3.4), (16.0, 3.6)):
+    for radius, width in ((11.6, 3.4), (16.2, 3.6)):
         thick = width * taper
         inner = radius - thick / 2
         if inner <= dist <= radius + thick / 2:
@@ -123,43 +187,28 @@ def draw() -> Image.Image:
                 px[x, y] = colour
                 shape.add((x, y))
 
-    # Mouse body, light from the top-left.
+    # Mouse body.
+    r = max(1, DETAIL // 2)
     for x, y in mouse:
-        u, v = local(x, y)
-        r = max(1, DETAIL // 2)
         edge = any(
             (x + dx, y + dy) not in mouse for dx in range(-r, r + 1) for dy in range(-r, r + 1)
         )
-        if edge:
-            colour = MOUSE_OUTLINE
-        elif abs(v - BUTTONS_FROM) < 0.55 or (abs(u) < 0.5 and v > BUTTONS_FROM):
-            colour = MOUSE_LINE
-        elif abs(u) < 0.95 and 1.6 < v < 4.6:
-            colour = WHEEL
-        elif u < 0 and v > BUTTONS_FROM:
-            colour = PRESSED  # the left button is down
-        elif (x + DETAIL, y) not in mouse or (x, y + DETAIL) not in mouse:
-            colour = MOUSE_SHADE
-        elif u > 2.0 or v < -4.0:
-            colour = MOUSE_MID
-        else:
-            colour = MOUSE_LIGHT
-        px[x, y] = colour
+        px[x, y] = MOUSE_OUTLINE if edge else mouse_colour(*local(x, y))
     shape |= mouse
 
     # Click flash: a small four-ray star on the left button.
-    fu, fv = -2.9, 3.6
-    fx = MOUSE_CENTRE[0] + RIGHT[0] * fu + FRONT[0] * fv
-    fy = MOUSE_CENTRE[1] + RIGHT[1] * fu + FRONT[1] * fv
+    fu, fv = -0.42, 0.34
+    fx = MOUSE_CENTRE[0] + (RIGHT[0] * fu + FRONT[0] * fv) * HALF_LENGTH
+    fy = MOUSE_CENTRE[1] + (RIGHT[1] * fu + FRONT[1] * fv) * HALF_LENGTH
     for y in inside:
         for x in inside:
             ux, uy = design(x, y)
             dx, dy = abs(ux - fx), abs(uy - fy)
             dist = math.hypot(dx, dy)
-            ray = min(dx, dy) < 0.4 and max(dx, dy) < 2.3
-            if dist < 0.9 or ray:
+            ray = min(dx, dy) < 0.28 and max(dx, dy) < 1.5
+            if dist < 0.6 or ray:
                 px[x, y] = FLASH
-            elif dist < 1.7 and px[x, y] != MOUSE_OUTLINE:
+            elif dist < 1.4 and (x, y) in mouse and px[x, y] == PRESSED:
                 px[x, y] = FLASH_GLOW
 
     # Halo around everything bright.
