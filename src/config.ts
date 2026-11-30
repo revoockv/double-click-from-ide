@@ -6,6 +6,7 @@ export interface Settings {
   readonly enabled: boolean;
   readonly doubleClickThreshold: number;
   readonly closeEditorAfterOpen: boolean;
+  readonly keepSingleClickTabs: boolean;
   readonly includedExtensions: readonly string[];
   readonly excludedExtensions: readonly string[];
   readonly appPath: string;
@@ -18,6 +19,7 @@ export function readSettings(): Settings {
     enabled: config.get<boolean>('enabled', true),
     doubleClickThreshold: config.get<number>('doubleClickThreshold', 500),
     closeEditorAfterOpen: config.get<boolean>('closeEditorAfterOpen', true),
+    keepSingleClickTabs: config.get<boolean>('keepSingleClickTabs', true),
     includedExtensions: config.get<string[]>('includedExtensions', []),
     excludedExtensions: config.get<string[]>('excludedExtensions', []),
     appPath: config.get<string>('appPath', ''),

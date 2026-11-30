@@ -42,3 +42,33 @@ describe('DoubleClickDetector', () => {
     assert.equal(detector.pinned('a.pdf'), false);
   });
 });
+
+describe('DoubleClickDetector.expired', () => {
+  it('reports a preview with no second click as a single click', () => {
+    const { detector, advance } = detectorAt();
+    detector.previewOpened('a.pdf');
+    advance(550);
+    assert.equal(detector.expired('a.pdf'), true);
+  });
+
+  it('is false after a double-click, so the tab is not kept', () => {
+    const { detector } = detectorAt();
+    detector.previewOpened('a.pdf');
+    assert.equal(detector.pinned('a.pdf'), true);
+    assert.equal(detector.expired('a.pdf'), false);
+  });
+
+  it('is false after the preview was closed or replaced', () => {
+    const { detector } = detectorAt();
+    detector.previewOpened('a.pdf');
+    detector.closed('a.pdf');
+    assert.equal(detector.expired('a.pdf'), false);
+  });
+
+  it('stops a later pin from counting as a double-click', () => {
+    const { detector } = detectorAt();
+    detector.previewOpened('a.pdf');
+    detector.expired('a.pdf');
+    assert.equal(detector.pinned('a.pdf'), false);
+  });
+});

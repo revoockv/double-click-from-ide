@@ -64,6 +64,11 @@
           "default": true,
           "description": "Close the VS Code tab that the double-click opened once the file is opened externally."
         },
+        "doubleClickOpen.keepSingleClickTabs": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Keep the tab a single click opens as a normal tab (not a preview that the next click replaces), like `#workbench.editor.enablePreview#: false`. The tab is kept once the double-click window is over."
+        },
         "doubleClickOpen.includedExtensions": {
           "type": "array",
           "items": {
