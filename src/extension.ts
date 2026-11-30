@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { resetAppPath, setAppPath } from './appPathCommands';
 import { resolveAppPath } from './appResolver';
 import { readSettings } from './config';
-import { watchDoubleClicks, warnIfPreviewDisabled } from './doubleClickWatcher';
+import { offerToEnablePreview, watchDoubleClicks } from './doubleClickWatcher';
 import { openExternally } from './opener';
 
 /** Opens a file with the app from the settings, or the system default app. */
@@ -28,7 +28,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('doubleClickOpen.resetAppPath', resetAppPath),
     watchDoubleClicks(openWithConfiguredApp),
   );
-  warnIfPreviewDisabled();
+  void offerToEnablePreview();
 }
 
 export function deactivate(): void {

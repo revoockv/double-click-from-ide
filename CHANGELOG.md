@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.0] - 2026-11-30
+
+### Added
+
+- `doubleClickOpen.keepSingleClickTabs` (on by default): a single click opens a normal tab, as
+  with `workbench.editor.enablePreview: false`, and a double-click still opens the file
+  externally.
+- When editor preview is off, the extension offers to turn it on with an **Enable** button.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added

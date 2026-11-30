@@ -33,6 +33,7 @@ The app used for a file is chosen in this order:
 | `doubleClickOpen.includedExtensions` | `[]` | Only these extensions open externally. Empty means all. |
 | `doubleClickOpen.excludedExtensions` | `[]` | These extensions never open externally. |
 | `doubleClickOpen.closeEditorAfterOpen` | `true` | Close the tab that the double-click opened. |
+| `doubleClickOpen.keepSingleClickTabs` | `true` | A single click opens a normal tab, not a preview the next click replaces. |
 | `doubleClickOpen.doubleClickThreshold` | `500` | Longest time between the two clicks, in ms. |
 
 Example: open only documents and images externally, and keep code in VS Code:
@@ -62,8 +63,13 @@ App path formats:
 - VS Code has no double-click event for its sidebar file tree. The extension watches preview tabs instead: a
   preview tab that gets pinned within `doubleClickThreshold` ms counts as a double-click. Because
   of this:
-  - `workbench.editor.enablePreview` must stay on (the default).
-  - The first click still opens a preview for a moment.
+  - `workbench.editor.enablePreview` must be on. If it is off, the extension offers to turn it
+    on.
+  - If you turned preview off to keep single-click tabs, leave `keepSingleClickTabs` on. A tab
+    opened by a single click becomes a normal tab once the double-click window is over (about
+    0.5 s).
+  - The same goes for any preview tab you leave open longer than that window, for example while
+    browsing Quick Open results.
   - A file that is already open in a pinned tab is not detected.
 - Only local files (`file:` scheme). Files in Remote SSH, WSL or containers can't be opened by a
   local app.

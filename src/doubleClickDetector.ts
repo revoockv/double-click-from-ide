@@ -28,6 +28,16 @@ export class DoubleClickDetector {
     return openedAt !== undefined && this.now() - openedAt <= this.thresholdMs();
   }
 
+  /**
+   * The double-click window for `key` is over. Returns true when the preview
+   * is still waiting for a second click, i.e. it was a single click.
+   */
+  expired(key: string): boolean {
+    const waiting = this.previewOpenedAt.has(key);
+    this.previewOpenedAt.delete(key);
+    return waiting;
+  }
+
   /** The tab for `key` was closed. */
   closed(key: string): void {
     this.previewOpenedAt.delete(key);
