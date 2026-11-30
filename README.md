@@ -152,10 +152,10 @@ CI runs the same check (`scripts/check-git-rules.mjs`) on every push and pull re
 
 One-time setup:
 
-1. Create the GitHub repository `revoockv/double-click` (it must match `repository` in
+1. Create the GitHub repository `revoockv/double-click-from-ide` (it must match `repository` in
    `package.json`). Push `main`, `develop` and the tags:
    ```sh
-   git remote add origin git@github.com:revoockv/double-click.git
+   git remote add origin git@github.com:revoockv/double-click-from-ide.git
    git push -u origin main develop --follow-tags
    ```
 2. Create the Marketplace publisher `revoockv` (it must match `publisher` in `package.json`) at

@@ -13,11 +13,11 @@
   "pricing": "Free",
   "repository": {
     "type": "git",
-    "url": "https://github.com/revoockv/double-click.git"
+    "url": "https://github.com/revoockv/double-click-from-ide.git"
   },
-  "homepage": "https://github.com/revoockv/double-click#readme",
+  "homepage": "https://github.com/revoockv/double-click-from-ide#readme",
   "bugs": {
-    "url": "https://github.com/revoockv/double-click/issues"
+    "url": "https://github.com/revoockv/double-click-from-ide/issues"
   },
   "engines": {
     "vscode": "^1.90.0"
