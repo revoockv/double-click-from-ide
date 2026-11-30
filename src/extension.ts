@@ -2,8 +2,9 @@ import * as vscode from 'vscode';
 import { resetAppPath, setAppPath } from './appPathCommands';
 import { resolveAppPath } from './appResolver';
 import { readSettings } from './config';
-import { offerToEnablePreview, watchDoubleClicks } from './doubleClickWatcher';
+import { watchDoubleClicks } from './doubleClickWatcher';
 import { openExternally } from './opener';
+import { ensurePreviewEnabled, watchEnabledSetting } from './previewSetup';
 
 /** Opens a file with the app from the settings, or the system default app. */
 function openWithConfiguredApp(uri: vscode.Uri): Promise<void> {
@@ -27,8 +28,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('doubleClickOpen.setAppPath', setAppPath),
     vscode.commands.registerCommand('doubleClickOpen.resetAppPath', resetAppPath),
     watchDoubleClicks(openWithConfiguredApp),
+    watchEnabledSetting(context),
   );
-  void offerToEnablePreview();
+  void ensurePreviewEnabled(context);
 }
 
 export function deactivate(): void {

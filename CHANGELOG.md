@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.0] - 2026-11-30
+
+### Changed
+
+- Works right after install. If editor preview is off, the extension turns it on the first time it
+  runs and shows a short notice, instead of asking. Single clicks still open normal tabs
+  (`keepSingleClickTabs`).
+- If preview is turned off again later, the extension asks with an **Enable** button instead of
+  overriding the user's choice.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added
