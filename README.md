@@ -148,6 +148,37 @@ CI runs the same check (`scripts/check-git-rules.mjs`) on every push and pull re
   3. Publishes to the VS Code Marketplace (`VSCE_PAT` secret) and to Open VSX (`OVSX_PAT`
      secret), but only when those secrets are set.
 
+## Releasing
+
+One-time setup:
+
+1. Create the GitHub repository `revoockv/double-click` (it must match `repository` in
+   `package.json`). Push `main`, `develop` and the tags:
+   ```sh
+   git remote add origin git@github.com:revoockv/double-click.git
+   git push -u origin main develop --follow-tags
+   ```
+2. Create the Marketplace publisher `revoockv` (it must match `publisher` in `package.json`) at
+   <https://marketplace.visualstudio.com/manage>.
+3. Create an Azure DevOps personal access token:
+   - Organization: **All accessible organizations**
+   - Scope: **Marketplace → Manage**
+4. In the GitHub repository, go to **Settings → Secrets and variables → Actions** and add:
+   - `VSCE_PAT`: the token from step 3.
+   - `OVSX_PAT` (optional): a token from <https://open-vsx.org> to publish there too.
+
+Each release:
+
+1. Create `release/X.Y.Z` from `develop`.
+2. Bump the version in `package.json`, and in `CHANGELOG.md` rename `[Unreleased]` to
+   `[X.Y.Z] - date`.
+3. Merge into `main` with `--no-ff`, add an annotated tag `vX.Y.Z`, and merge back into
+   `develop`.
+4. Push `main`, `develop` and the tag. The **Release** workflow then:
+   - checks that the tag matches `package.json`;
+   - creates the GitHub release with the `.vsix`;
+   - publishes to the Marketplace (and to Open VSX when `OVSX_PAT` is set).
+
 ## License
 
 MIT

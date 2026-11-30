@@ -121,12 +121,12 @@ export function watchDoubleClicks(
     await delay(EDIT_SETTLE_MS);
     const current = findTab(key, viewColumn) ?? tab;
     if (isDirty(current, key)) {
-      log.info(`pinned by an edit, not a double-click: ${key}`);
+      log.debug(`pinned by an edit, not a double-click: ${key}`);
       return;
     }
     const settings = readSettings();
     if (!opensExternally(uri, settings)) {
-      log.info(`double-click, but settings keep it in VS Code: ${key}`);
+      log.debug(`double-click, but settings keep it in VS Code: ${key}`);
       return;
     }
 
@@ -140,7 +140,7 @@ export function watchDoubleClicks(
   async function makeDoubleClickable(tab: vscode.Tab, uri: vscode.Uri): Promise<void> {
     const key = uri.toString();
     const viewColumn = tab.group.viewColumn;
-    log.info(`reopen as preview to catch a double-click: ${key}`);
+    log.debug(`reopen as preview to catch a double-click: ${key}`);
 
     reopening.add(key);
     let reopened = false;
@@ -160,7 +160,7 @@ export function watchDoubleClicks(
       const current = findTab(key, viewColumn);
       const group = vscode.window.tabGroups.activeTabGroup;
       if (current?.isPreview && group.viewColumn === viewColumn && group.activeTab === current) {
-        log.info(`no second click, keep as a normal tab: ${key}`);
+        log.debug(`no second click, keep as a normal tab: ${key}`);
         states.expectSelfPin(key);
         await vscode.commands.executeCommand('workbench.action.keepEditor');
       }
@@ -170,7 +170,7 @@ export function watchDoubleClicks(
   const listener = vscode.window.tabGroups.onDidChangeTabs((event) => {
     for (const tab of event.closed) {
       const uri = tabUri(tab);
-      log.info(`closed: ${describe(tab)}`);
+      log.trace(`closed: ${describe(tab)}`);
       if (uri && !reopening.has(uri.toString())) {
         states.closed(uri.toString());
       }
@@ -178,7 +178,7 @@ export function watchDoubleClicks(
 
     for (const tab of event.opened) {
       const uri = tabUri(tab);
-      log.info(`opened: ${describe(tab)}`);
+      log.trace(`opened: ${describe(tab)}`);
       if (uri) {
         states.update(uri.toString(), tab.isPreview);
         if (tab.isActive) {
@@ -189,7 +189,7 @@ export function watchDoubleClicks(
 
     for (const tab of event.changed) {
       const uri = tabUri(tab);
-      log.info(`changed: ${describe(tab)}`);
+      log.trace(`changed: ${describe(tab)}`);
       if (!uri) {
         continue;
       }
