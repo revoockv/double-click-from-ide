@@ -9,6 +9,12 @@ system uses for that file type. Nothing else opens in between: no file manager, 
 Windows Explorer, no Finder. A `.pdf` opens in your PDF viewer, a `.psd` in Photoshop, a `.docx` in Word. You can
 also pick an app yourself, either for all files or for one extension.
 
+<p align="center">
+  <img src="images/demo.gif" width="720" alt="Demo: a single click previews report.pdf in VS Code, a double-click opens it in the PDF viewer and closes the tab">
+</p>
+
+<sub>The animation is an illustration of the behaviour, not a screen recording.</sub>
+
 ## How it works
 
 | You do | What happens |
