@@ -148,11 +148,15 @@ These rules are the same as in
   Subjects are at most 72 characters. Merges use `--no-ff` with a message in the same format.
 - **Tags:** annotated, `vX.Y.Z`.
 
-Turn on the local check once per clone:
+Turn on the local hooks once per clone:
 
 ```sh
 git config core.hooksPath .githooks
 ```
+
+- `commit-msg` checks the commit message format.
+- `pre-push` runs lint and the unit tests before every push. macOS is tested this way,
+  locally; CI runs Ubuntu and Windows.
 
 CI runs the same check (`scripts/check-git-rules.mjs`) on every push and pull request.
 
