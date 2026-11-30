@@ -1,0 +1,11 @@
+.github/**
+.vscode/**
+.vscode-test/**
+.claude/**
+src/**
+out/test/**
+**/*.map
+**/*.ts
+eslint.config.mjs
+tsconfig.json
+node_modules/**
