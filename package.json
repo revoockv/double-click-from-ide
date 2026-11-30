@@ -1,0 +1,168 @@
+{
+  "name": "double-click-from-ide",
+  "displayName": "Double Click from IDE",
+  "description": "Double-click a file in the VS Code sidebar file tree to open it right away in the default app for its type (e.g. a PDF in your PDF viewer), or in an app you choose.",
+  "version": "0.1.0",
+  "publisher": "revoockv",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0a1a3d",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/revoockv/double-click-from-ide.git"
+  },
+  "homepage": "https://github.com/revoockv/double-click-from-ide#readme",
+  "bugs": {
+    "url": "https://github.com/revoockv/double-click-from-ide/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "double click",
+    "open with",
+    "default app",
+    "external app",
+    "file tree"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Only local files can be opened in an external app."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "doubleClickFromIde.openInDefaultApp",
+        "title": "Open in Default App",
+        "category": "Double Click from IDE"
+      },
+      {
+        "command": "doubleClickFromIde.setAppPath",
+        "title": "Set App Path...",
+        "category": "Double Click from IDE"
+      },
+      {
+        "command": "doubleClickFromIde.resetAppPath",
+        "title": "Reset App Path to Default",
+        "category": "Double Click from IDE"
+      }
+    ],
+    "configuration": {
+      "title": "Double Click from IDE",
+      "properties": {
+        "doubleClickFromIde.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open a file in its external app when it is double-clicked in the VS Code sidebar file tree."
+        },
+        "doubleClickFromIde.doubleClickThreshold": {
+          "type": "number",
+          "default": 500,
+          "minimum": 100,
+          "maximum": 2000,
+          "description": "How long, in milliseconds, a file already open in a normal tab waits for the second click before its tab is normal again."
+        },
+        "doubleClickFromIde.closeEditorAfterOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "Close the VS Code tab that the double-click opened once the file is opened externally."
+        },
+        "doubleClickFromIde.handleOpenTabs": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Also catch a double-click on a file that is already open in a normal tab. On the first click the tab is reopened as a preview at the same place; with no second click it becomes a normal tab again after `#doubleClickFromIde.doubleClickThreshold#` ms."
+        },
+        "doubleClickFromIde.includedExtensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Only these extensions open externally on double-click (e.g. `[\".pdf\", \".png\"]`). Empty means every extension."
+        },
+        "doubleClickFromIde.excludedExtensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Extensions that never open externally on double-click (e.g. `[\".ts\", \".md\"]`). Wins over `#doubleClickFromIde.includedExtensions#`."
+        },
+        "doubleClickFromIde.appPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to the app that opens files (e.g. `/Applications/Preview.app`, `C:\\\\Program Files\\\\IrfanView\\\\i_view64.exe`, `/usr/bin/gimp`). Empty means the system default app for each file extension. Use **Double Click from IDE: Set App Path...** to pick it."
+        },
+        "doubleClickFromIde.appsByExtension": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "App path per extension, e.g. `{ \".psd\": \"/Applications/Adobe Photoshop 2026/Adobe Photoshop 2026.app\" }`. Wins over `#doubleClickFromIde.appPath#`."
+        }
+      }
+    },
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "doubleClickFromIde.openInDefaultApp",
+          "when": "resourceScheme == file && !explorerResourceIsFolder",
+          "group": "navigation@90"
+        },
+        {
+          "command": "doubleClickFromIde.setAppPath",
+          "when": "resourceScheme == file && !explorerResourceIsFolder",
+          "group": "navigation@91"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "doubleClickFromIde.openInDefaultApp",
+          "when": "resourceScheme == file",
+          "group": "1_open@90"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "doubleClickFromIde.openInDefaultApp",
+          "when": "resourceScheme == file"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('out',{recursive:true,force:true})\"",
+    "compile": "npm run clean && tsc -p .",
+    "watch": "tsc -watch -p .",
+    "lint": "eslint src",
+    "test": "npm run compile && node --test \"out/test/**/*.test.js\"",
+    "package": "vsce package --no-dependencies",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "eslint": "^10.16.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

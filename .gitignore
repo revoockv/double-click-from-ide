@@ -4,3 +4,7 @@ out/
 .vscode-test/
 .DS_Store
 .claude/
+
+# Local-only image generators
+scripts/generate-icon.py
+scripts/generate-demo.py
