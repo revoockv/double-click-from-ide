@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="images/icon.png" width="128" alt="Double Click Open icon: a mouse with two waves">
+</p>
+
 # Double Click Open
 
 Double-click a file in the VS Code sidebar file tree to open it right away in the app your
