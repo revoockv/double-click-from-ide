@@ -1,7 +1,8 @@
 # Double Click Open
 
-Double-click a file in the VS Code Explorer to open it in the app your system uses for that
-file type. A `.pdf` opens in your PDF viewer, a `.psd` in Photoshop, a `.docx` in Word. You can
+Double-click a file in the VS Code sidebar file tree to open it right away in the app your
+system uses for that file type. Nothing else opens in between: no file manager, no
+Windows Explorer, no Finder. A `.pdf` opens in your PDF viewer, a `.psd` in Photoshop, a `.docx` in Word. You can
 also pick an app yourself, either for all files or for one extension.
 
 ## How it works
@@ -58,7 +59,7 @@ App path formats:
 
 ## Limitations
 
-- VS Code has no Explorer double-click event. The extension watches preview tabs instead: a
+- VS Code has no double-click event for its sidebar file tree. The extension watches preview tabs instead: a
   preview tab that gets pinned within `doubleClickThreshold` ms counts as a double-click. Because
   of this:
   - `workbench.editor.enablePreview` must stay on (the default).
