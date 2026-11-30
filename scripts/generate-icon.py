@@ -1,7 +1,7 @@
 """Draws the extension icon as pixel art and scales it up without smoothing.
 
-A mouse tilted with its buttons to the upper right; the left button is
-pressed (a flash on it) and two crescent waves spread from the click.
+A mouse with its buttons to the right; the left button is pressed (a
+flash on it) and two crescent waves stand to the right of it.
 
 Usage: python3 scripts/generate-icon.py [output.png]   (needs Pillow)
 """
@@ -11,7 +11,7 @@ import sys
 from PIL import Image
 
 SIZE = 32  # design units; all geometry below is in these
-DETAIL = 2  # pixels per design unit: 2 -> a 64x64 pixel grid
+DETAIL = 4  # pixels per design unit: 4 -> a 128x128 pixel grid
 RES = SIZE * DETAIL
 SCALE = 256 // RES
 
@@ -35,22 +35,19 @@ WHEEL = (24, 66, 150)
 PRESSED = (150, 214, 255)
 FLASH = (255, 255, 255)
 FLASH_GLOW = (200, 240, 255)
-CORD = (150, 200, 245)
 
 # Mouse: centre, direction its buttons point to (screen y goes down), half sizes.
-MOUSE_CENTRE = (10.0, 20.5)
-HEADING = math.radians(-38)
-HALF_WIDTH = 5.0
-HALF_LENGTH = 8.5
+MOUSE_CENTRE = (9.5, 16.5)
+HEADING = math.radians(0)
+HALF_WIDTH = 5.6
+HALF_LENGTH = 7.6
 FRONT = (math.cos(HEADING), math.sin(HEADING))
 RIGHT = (-FRONT[1], FRONT[0])  # the mouse's right-hand side
-BUTTONS_FROM = 1.5  # local v where the buttons start
+BUTTONS_FROM = 0.0  # local v where the buttons start
 
-# The waves spread from the left button, along the heading.
-WAVE_CENTRE = (
-    MOUSE_CENTRE[0] + FRONT[0] * 6.5 - RIGHT[0] * 1.5,
-    MOUSE_CENTRE[1] + FRONT[1] * 6.5 - RIGHT[1] * 1.5,
-)
+# Two upright crescents to the right, centred on the mouse.
+WAVE_CENTRE = MOUSE_CENTRE
+WAVE_DIR = (1.0, 0.0)
 
 
 def design(x: int, y: int) -> tuple:
@@ -66,19 +63,15 @@ def local(x: int, y: int) -> tuple:
 
 
 def in_mouse(x: int, y: int) -> bool:
+    """Rounded, slightly egg-shaped body: a bit narrower at the buttons."""
     u, v = local(x, y)
-    if abs(u) > HALF_WIDTH or abs(v) > HALF_LENGTH:
-        return False
-    end = HALF_LENGTH - HALF_WIDTH
-    if abs(v) > end:
-        return u * u + (abs(v) - end) ** 2 <= HALF_WIDTH * HALF_WIDTH
-    return True
+    width = HALF_WIDTH * (1 - 0.12 * v / HALF_LENGTH)
+    return (abs(u) / width) ** 2.4 + (abs(v) / HALF_LENGTH) ** 2.4 <= 1
 
 
 def background(y: int) -> tuple:
-    # Banded vertical gradient, like old game UI.
+    # Vertical gradient.
     t = min(1.0, max(0.0, (y / DETAIL - 2) / (SIZE - 5)))
-    t = round(t * 4) / 4
     return tuple(round(a + (b - a) * t) for a, b in zip(BG_TOP, BG_BOTTOM))
 
 
@@ -89,13 +82,13 @@ def wave_colour(x: int, y: int):
     dist = math.hypot(dx, dy)
     if dist == 0:
         return None
-    cos_a = (dx * FRONT[0] + dy * FRONT[1]) / dist
+    cos_a = (dx * WAVE_DIR[0] + dy * WAVE_DIR[1]) / dist
     angle = math.acos(max(-1.0, min(1.0, cos_a)))
-    if angle > math.radians(60):
+    if angle > math.radians(58):
         return None
     # Crescents: thickest in the middle, thin at the tips.
-    taper = max(0.0, math.cos(angle * 1.4)) ** 0.7
-    for radius, width in ((6.8, 3.2), (11.8, 3.6)):
+    taper = max(0.0, math.cos(angle * 1.45)) ** 0.7
+    for radius, width in ((11.2, 3.4), (16.0, 3.6)):
         thick = width * taper
         inner = radius - thick / 2
         if inner <= dist <= radius + thick / 2:
@@ -133,16 +126,19 @@ def draw() -> Image.Image:
     # Mouse body, light from the top-left.
     for x, y in mouse:
         u, v = local(x, y)
-        edge = any((x + dx, y + dy) not in mouse for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        r = max(1, DETAIL // 2)
+        edge = any(
+            (x + dx, y + dy) not in mouse for dx in range(-r, r + 1) for dy in range(-r, r + 1)
+        )
         if edge:
             colour = MOUSE_OUTLINE
         elif abs(v - BUTTONS_FROM) < 0.55 or (abs(u) < 0.5 and v > BUTTONS_FROM):
             colour = MOUSE_LINE
-        elif abs(u) < 0.75 and 3.0 < v < 5.6:
+        elif abs(u) < 0.95 and 1.6 < v < 4.6:
             colour = WHEEL
         elif u < 0 and v > BUTTONS_FROM:
             colour = PRESSED  # the left button is down
-        elif (x + 1, y) not in mouse or (x, y + 1) not in mouse or (x + 1, y + 1) not in mouse:
+        elif (x + DETAIL, y) not in mouse or (x, y + DETAIL) not in mouse:
             colour = MOUSE_SHADE
         elif u > 2.0 or v < -4.0:
             colour = MOUSE_MID
@@ -152,7 +148,7 @@ def draw() -> Image.Image:
     shape |= mouse
 
     # Click flash: a small four-ray star on the left button.
-    fu, fv = -2.6, 4.4
+    fu, fv = -2.9, 3.6
     fx = MOUSE_CENTRE[0] + RIGHT[0] * fu + FRONT[0] * fv
     fy = MOUSE_CENTRE[1] + RIGHT[1] * fu + FRONT[1] * fv
     for y in inside:
@@ -165,18 +161,6 @@ def draw() -> Image.Image:
                 px[x, y] = FLASH
             elif dist < 1.7 and px[x, y] != MOUSE_OUTLINE:
                 px[x, y] = FLASH_GLOW
-
-    # Cord from the back of the mouse, curving down.
-    for y in inside:
-        for x in inside:
-            ux, uy = design(x, y)
-            for i in range(12):
-                step = 9.0 + i * 0.25
-                cx = MOUSE_CENTRE[0] - FRONT[0] * step
-                cy = MOUSE_CENTRE[1] - FRONT[1] * step + (step - 9.0) ** 2 * 0.25
-                if math.hypot(ux - cx, uy - cy) < 0.45 and (x, y) not in mouse:
-                    px[x, y] = CORD
-                    shape.add((x, y))
 
     # Halo around everything bright.
     reach = DETAIL
