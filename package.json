@@ -2,7 +2,7 @@
   "name": "double-click-open",
   "displayName": "Double Click Open",
   "description": "Double-click a file in the Explorer to open it in its default app or an app you choose.",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "publisher": "revoockv",
   "license": "MIT",
   "repository": {
