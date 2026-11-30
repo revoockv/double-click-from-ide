@@ -2,7 +2,7 @@
   "name": "double-click-open",
   "displayName": "Double Click Open",
   "description": "Double-click a file in the VS Code sidebar file tree to open it right away in the default app for its type (e.g. a PDF in your PDF viewer), or in an app you choose.",
-  "version": "0.3.0",
+  "version": "0.0.0",
   "publisher": "revoockv",
   "license": "MIT",
   "icon": "images/icon.png",
