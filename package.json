@@ -6,9 +6,18 @@
   "publisher": "revoockv",
   "license": "MIT",
   "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0a1a3d",
+    "theme": "dark"
+  },
+  "pricing": "Free",
   "repository": {
     "type": "git",
     "url": "https://github.com/revoockv/double-click.git"
+  },
+  "homepage": "https://github.com/revoockv/double-click#readme",
+  "bugs": {
+    "url": "https://github.com/revoockv/double-click/issues"
   },
   "engines": {
     "vscode": "^1.90.0"
@@ -27,6 +36,15 @@
   "activationEvents": [
     "onStartupFinished"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Only local files can be opened in an external app."
+    }
+  },
   "contributes": {
     "commands": [
       {
