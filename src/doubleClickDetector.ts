@@ -1,7 +1,7 @@
 /**
- * Detects an Explorer double-click from editor tab events.
+ * Detects a double-click in the sidebar file tree from editor tab events.
  *
- * VS Code has no Explorer double-click event, but it reacts to the clicks
+ * VS Code has no file tree double-click event, but it reacts to the clicks
  * in a fixed way: the first click opens the file in a *preview* tab, the
  * second click pins that tab. A preview tab that becomes pinned within
  * `thresholdMs` of being opened is therefore a double-click.

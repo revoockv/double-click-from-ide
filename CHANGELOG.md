@@ -4,7 +4,7 @@
 
 ### Added
 
-- A double-click on a file in the Explorer opens it in the system default app for its extension.
+- A double-click on a file in the VS Code sidebar file tree opens it in the system default app for its extension.
 - `doubleClickOpen.appPath` and `doubleClickOpen.appsByExtension` choose a custom app for all
   files or for one extension.
 - Commands: **Open in Default App**, **Set App Path...** and **Reset App Path to Default**.

@@ -17,8 +17,8 @@ function tabUri(tab: vscode.Tab): vscode.Uri | undefined {
 }
 
 /**
- * Watches editor tabs and opens a file externally when its Explorer
- * entry is double-clicked.
+ * Watches editor tabs and opens a file externally when its entry in the
+ * sidebar file tree is double-clicked.
  */
 export function watchDoubleClicks(
   open: (uri: vscode.Uri) => Promise<void>,
