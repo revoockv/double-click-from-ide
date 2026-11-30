@@ -34,6 +34,40 @@
         "category": "Double Click Open"
       }
     ],
+    "configuration": {
+      "title": "Double Click Open",
+      "properties": {
+        "doubleClickOpen.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open a file in its external app when it is double-clicked in the Explorer."
+        },
+        "doubleClickOpen.doubleClickThreshold": {
+          "type": "number",
+          "default": 500,
+          "minimum": 100,
+          "maximum": 2000,
+          "description": "Longest time in milliseconds between the two clicks of a double-click."
+        },
+        "doubleClickOpen.closeEditorAfterOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "Close the VS Code tab that the double-click opened once the file is opened externally."
+        },
+        "doubleClickOpen.includedExtensions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "markdownDescription": "Only these extensions open externally on double-click (e.g. `[\".pdf\", \".png\"]`). Empty means every extension."
+        },
+        "doubleClickOpen.excludedExtensions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "markdownDescription": "Extensions that never open externally on double-click (e.g. `[\".ts\", \".md\"]`). Wins over `#doubleClickOpen.includedExtensions#`."
+        }
+      }
+    },
     "menus": {
       "explorer/context": [
         {
