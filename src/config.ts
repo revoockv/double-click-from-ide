@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-export const SECTION = 'doubleClickOpen';
+export const SECTION = 'doubleClickFromIde';
 
 export interface Settings {
   readonly enabled: boolean;

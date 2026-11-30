@@ -36,7 +36,7 @@ export async function ensurePreviewEnabled(context: vscode.ExtensionContext): Pr
     await enablePreview(config);
     await context.globalState.update(AUTO_ENABLED_KEY, true);
     void vscode.window.showInformationMessage(
-      'Double Click Open turned on editor preview to detect double-clicks.',
+      'Double Click from IDE turned on editor preview to detect double-clicks.',
     );
     return;
   }

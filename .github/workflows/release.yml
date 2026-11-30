@@ -43,7 +43,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Package
-        run: npx vsce package --no-dependencies --out "double-click-open-${GITHUB_REF_NAME}.vsix"
+        run: npx vsce package --no-dependencies --out "double-click-from-ide-${GITHUB_REF_NAME}.vsix"
 
       - name: GitHub release
         env:

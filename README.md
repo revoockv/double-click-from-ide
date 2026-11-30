@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="images/icon.png" width="128" alt="Double Click Open icon: a mouse with two waves">
+  <img src="images/icon.png" width="128" alt="Double Click from IDE icon: a mouse with two waves">
 </p>
 
-# Double Click Open
+# Double Click from IDE
 
 Double-click a file in the VS Code sidebar file tree to open it right away in the app your
 system uses for that file type. Nothing else opens in between: no file manager, no
@@ -14,6 +14,26 @@ also pick an app yourself, either for all files or for one extension.
 </p>
 
 <sub>The animation is an illustration of the behaviour, not a screen recording.</sub>
+
+## Installation
+
+**From GitHub Releases (VS Code and any VS Code-based editor):**
+
+1. Download `double-click-from-ide-vX.Y.Z.vsix` from the latest release at
+   <https://github.com/revoockv/double-click-from-ide/releases>.
+2. In VS Code, open the Extensions view (`Cmd+Shift+X` / `Ctrl+Shift+X`), click `···` and choose
+   **Install from VSIX...**, then pick the downloaded file. Or run:
+   ```sh
+   code --install-extension double-click-from-ide-vX.Y.Z.vsix
+   ```
+3. Reload the window (**Developer: Reload Window**).
+
+**From Open VSX (Cursor, VSCodium, Windsurf, Gitpod and other editors that use Open VSX):**
+search for **Double Click from IDE** in the Extensions view, or open
+<https://open-vsx.org/extension/revoockv/double-click-from-ide>.
+
+Releases from GitHub are not updated automatically. To update, install the new `.vsix` the same
+way.
 
 ## How it works
 
@@ -34,8 +54,8 @@ Both commands are in the file tree's right-click menu:
 
 The app used for a file is chosen in this order:
 
-1. `doubleClickOpen.appsByExtension` for the file's extension
-2. `doubleClickOpen.appPath`
+1. `doubleClickFromIde.appsByExtension` for the file's extension
+2. `doubleClickFromIde.appPath`
 3. The system default app for the extension:
    - **macOS** – `open <file>` (LaunchServices)
    - **Windows** – `Invoke-Item` (ShellExecute, the app associated with the extension)
@@ -45,20 +65,20 @@ The app used for a file is chosen in this order:
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `doubleClickOpen.enabled` | `true` | Open files externally on double-click. |
-| `doubleClickOpen.appPath` | `""` | App for all files. Empty means the system default app. |
-| `doubleClickOpen.appsByExtension` | `{}` | App per extension, e.g. `{ ".pdf": "/Applications/Preview.app" }`. |
-| `doubleClickOpen.includedExtensions` | `[]` | Only these extensions open externally. Empty means all. |
-| `doubleClickOpen.excludedExtensions` | `[]` | These extensions never open externally. |
-| `doubleClickOpen.closeEditorAfterOpen` | `true` | Close the tab that the double-click opened. |
-| `doubleClickOpen.handleOpenTabs` | `true` | Also catch a double-click on a file that is already open in a normal tab. |
-| `doubleClickOpen.doubleClickThreshold` | `500` | How long, in ms, such a file waits for the second click. |
+| `doubleClickFromIde.enabled` | `true` | Open files externally on double-click. |
+| `doubleClickFromIde.appPath` | `""` | App for all files. Empty means the system default app. |
+| `doubleClickFromIde.appsByExtension` | `{}` | App per extension, e.g. `{ ".pdf": "/Applications/Preview.app" }`. |
+| `doubleClickFromIde.includedExtensions` | `[]` | Only these extensions open externally. Empty means all. |
+| `doubleClickFromIde.excludedExtensions` | `[]` | These extensions never open externally. |
+| `doubleClickFromIde.closeEditorAfterOpen` | `true` | Close the tab that the double-click opened. |
+| `doubleClickFromIde.handleOpenTabs` | `true` | Also catch a double-click on a file that is already open in a normal tab. |
+| `doubleClickFromIde.doubleClickThreshold` | `500` | How long, in ms, such a file waits for the second click. |
 
 Example: open only documents and images externally, and keep code in VS Code:
 
 ```jsonc
-"doubleClickOpen.includedExtensions": [".pdf", ".docx", ".xlsx", ".png", ".jpg", ".psd"],
-"doubleClickOpen.appsByExtension": {
+"doubleClickFromIde.includedExtensions": [".pdf", ".docx", ".xlsx", ".png", ".jpg", ".psd"],
+"doubleClickFromIde.appsByExtension": {
   ".psd": "/Applications/Adobe Photoshop 2026/Adobe Photoshop 2026.app",
   ".png": "C:\\Program Files\\IrfanView\\i_view64.exe"
 }
@@ -72,9 +92,9 @@ App path formats:
 
 ## Commands
 
-- **Double Click Open: Open in Default App**
-- **Double Click Open: Set App Path...** asks whether the app is for all files or for the current extension, then opens a file picker.
-- **Double Click Open: Reset App Path to Default**
+- **Double Click from IDE: Open in Default App**
+- **Double Click from IDE: Set App Path...** asks whether the app is for all files or for the current extension, then opens a file picker.
+- **Double Click from IDE: Reset App Path to Default**
 
 ## How the double-click is detected
 
@@ -147,6 +167,47 @@ CI runs the same check (`scripts/check-git-rules.mjs`) on every push and pull re
   2. Creates a GitHub release with the `.vsix` and the `CHANGELOG.md` notes.
   3. Publishes to the VS Code Marketplace (`VSCE_PAT` secret) and to Open VSX (`OVSX_PAT`
      secret), but only when those secrets are set.
+
+## Releasing
+
+One-time setup:
+
+1. Create the GitHub repository `revoockv/double-click-from-ide` (it must match `repository` in
+   `package.json`). Push `main`, `develop` and the tags:
+   ```sh
+   git remote add origin git@github.com:revoockv/double-click-from-ide.git
+   git push -u origin main develop --follow-tags
+   ```
+2. **Open VSX** (no Microsoft account needed):
+   1. Sign in at <https://open-vsx.org> with GitHub.
+   2. In your profile, sign the Eclipse publisher agreement (needs a free Eclipse account).
+   3. Create an access token, then the namespace that matches `publisher`:
+      ```sh
+      npx ovsx create-namespace revoockv -p <token>
+      ```
+   4. In the GitHub repository, go to **Settings → Secrets and variables → Actions** and add
+      `OVSX_PAT` with the token.
+3. **VS Code Marketplace** (optional, needs a Microsoft account):
+   1. Create the publisher `revoockv` at <https://marketplace.visualstudio.com/manage>.
+   2. Create an Azure DevOps personal access token:
+      - Organization: **All accessible organizations**
+      - Scope: **Marketplace → Manage**
+   3. Add it as the `VSCE_PAT` secret.
+
+Each secret is optional: the workflow skips any store whose secret is not set.
+
+Each release:
+
+1. Create `release/X.Y.Z` from `develop`.
+2. Bump the version in `package.json`, and in `CHANGELOG.md` rename `[Unreleased]` to
+   `[X.Y.Z] - date`.
+3. Merge into `main` with `--no-ff`, add an annotated tag `vX.Y.Z`, and merge back into
+   `develop`.
+4. Push `main`, `develop` and the tag. The **Release** workflow then:
+   - checks that the tag matches `package.json`;
+   - creates the GitHub release with the `.vsix`;
+   - publishes to Open VSX (`OVSX_PAT`) and to the Marketplace (`VSCE_PAT`), if their secrets
+     are set.
 
 ## License
 

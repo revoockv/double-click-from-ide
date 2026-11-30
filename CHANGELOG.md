@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.0] - 2026-11-30
 
 ### Added
 
@@ -11,7 +11,7 @@
   (`handleOpenTabs`).
 - Works right after install. If editor preview is off, the extension turns it on the first time it
   runs and shows a short notice.
-- `doubleClickOpen.appPath` and `doubleClickOpen.appsByExtension` choose a custom app for all
+- `doubleClickFromIde.appPath` and `doubleClickFromIde.appsByExtension` choose a custom app for all
   files or for one extension.
 - Commands: **Open in Default App**, **Set App Path...** and **Reset App Path to Default**.
 - Extension filters (`includedExtensions` and `excludedExtensions`), and an option to close the tab

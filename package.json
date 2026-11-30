@@ -1,14 +1,23 @@
 {
-  "name": "double-click-open",
-  "displayName": "Double Click Open",
+  "name": "double-click-from-ide",
+  "displayName": "Double Click from IDE",
   "description": "Double-click a file in the VS Code sidebar file tree to open it right away in the default app for its type (e.g. a PDF in your PDF viewer), or in an app you choose.",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "publisher": "revoockv",
   "license": "MIT",
   "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0a1a3d",
+    "theme": "dark"
+  },
+  "pricing": "Free",
   "repository": {
     "type": "git",
-    "url": "https://github.com/revoockv/double-click.git"
+    "url": "https://github.com/revoockv/double-click-from-ide.git"
+  },
+  "homepage": "https://github.com/revoockv/double-click-from-ide#readme",
+  "bugs": {
+    "url": "https://github.com/revoockv/double-click-from-ide/issues"
   },
   "engines": {
     "vscode": "^1.90.0"
@@ -27,50 +36,59 @@
   "activationEvents": [
     "onStartupFinished"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Only local files can be opened in an external app."
+    }
+  },
   "contributes": {
     "commands": [
       {
-        "command": "doubleClickOpen.openInDefaultApp",
+        "command": "doubleClickFromIde.openInDefaultApp",
         "title": "Open in Default App",
-        "category": "Double Click Open"
+        "category": "Double Click from IDE"
       },
       {
-        "command": "doubleClickOpen.setAppPath",
+        "command": "doubleClickFromIde.setAppPath",
         "title": "Set App Path...",
-        "category": "Double Click Open"
+        "category": "Double Click from IDE"
       },
       {
-        "command": "doubleClickOpen.resetAppPath",
+        "command": "doubleClickFromIde.resetAppPath",
         "title": "Reset App Path to Default",
-        "category": "Double Click Open"
+        "category": "Double Click from IDE"
       }
     ],
     "configuration": {
-      "title": "Double Click Open",
+      "title": "Double Click from IDE",
       "properties": {
-        "doubleClickOpen.enabled": {
+        "doubleClickFromIde.enabled": {
           "type": "boolean",
           "default": true,
           "description": "Open a file in its external app when it is double-clicked in the VS Code sidebar file tree."
         },
-        "doubleClickOpen.doubleClickThreshold": {
+        "doubleClickFromIde.doubleClickThreshold": {
           "type": "number",
           "default": 500,
           "minimum": 100,
           "maximum": 2000,
           "description": "How long, in milliseconds, a file already open in a normal tab waits for the second click before its tab is normal again."
         },
-        "doubleClickOpen.closeEditorAfterOpen": {
+        "doubleClickFromIde.closeEditorAfterOpen": {
           "type": "boolean",
           "default": true,
           "description": "Close the VS Code tab that the double-click opened once the file is opened externally."
         },
-        "doubleClickOpen.handleOpenTabs": {
+        "doubleClickFromIde.handleOpenTabs": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Also catch a double-click on a file that is already open in a normal tab. On the first click the tab is reopened as a preview at the same place; with no second click it becomes a normal tab again after `#doubleClickOpen.doubleClickThreshold#` ms."
+          "markdownDescription": "Also catch a double-click on a file that is already open in a normal tab. On the first click the tab is reopened as a preview at the same place; with no second click it becomes a normal tab again after `#doubleClickFromIde.doubleClickThreshold#` ms."
         },
-        "doubleClickOpen.includedExtensions": {
+        "doubleClickFromIde.includedExtensions": {
           "type": "array",
           "items": {
             "type": "string"
@@ -78,52 +96,52 @@
           "default": [],
           "markdownDescription": "Only these extensions open externally on double-click (e.g. `[\".pdf\", \".png\"]`). Empty means every extension."
         },
-        "doubleClickOpen.excludedExtensions": {
+        "doubleClickFromIde.excludedExtensions": {
           "type": "array",
           "items": {
             "type": "string"
           },
           "default": [],
-          "markdownDescription": "Extensions that never open externally on double-click (e.g. `[\".ts\", \".md\"]`). Wins over `#doubleClickOpen.includedExtensions#`."
+          "markdownDescription": "Extensions that never open externally on double-click (e.g. `[\".ts\", \".md\"]`). Wins over `#doubleClickFromIde.includedExtensions#`."
         },
-        "doubleClickOpen.appPath": {
+        "doubleClickFromIde.appPath": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Path to the app that opens files (e.g. `/Applications/Preview.app`, `C:\\\\Program Files\\\\IrfanView\\\\i_view64.exe`, `/usr/bin/gimp`). Empty means the system default app for each file extension. Use **Double Click Open: Set App Path...** to pick it."
+          "markdownDescription": "Path to the app that opens files (e.g. `/Applications/Preview.app`, `C:\\\\Program Files\\\\IrfanView\\\\i_view64.exe`, `/usr/bin/gimp`). Empty means the system default app for each file extension. Use **Double Click from IDE: Set App Path...** to pick it."
         },
-        "doubleClickOpen.appsByExtension": {
+        "doubleClickFromIde.appsByExtension": {
           "type": "object",
           "additionalProperties": {
             "type": "string"
           },
           "default": {},
-          "markdownDescription": "App path per extension, e.g. `{ \".psd\": \"/Applications/Adobe Photoshop 2026/Adobe Photoshop 2026.app\" }`. Wins over `#doubleClickOpen.appPath#`."
+          "markdownDescription": "App path per extension, e.g. `{ \".psd\": \"/Applications/Adobe Photoshop 2026/Adobe Photoshop 2026.app\" }`. Wins over `#doubleClickFromIde.appPath#`."
         }
       }
     },
     "menus": {
       "explorer/context": [
         {
-          "command": "doubleClickOpen.openInDefaultApp",
+          "command": "doubleClickFromIde.openInDefaultApp",
           "when": "resourceScheme == file && !explorerResourceIsFolder",
           "group": "navigation@90"
         },
         {
-          "command": "doubleClickOpen.setAppPath",
+          "command": "doubleClickFromIde.setAppPath",
           "when": "resourceScheme == file && !explorerResourceIsFolder",
           "group": "navigation@91"
         }
       ],
       "editor/title/context": [
         {
-          "command": "doubleClickOpen.openInDefaultApp",
+          "command": "doubleClickFromIde.openInDefaultApp",
           "when": "resourceScheme == file",
           "group": "1_open@90"
         }
       ],
       "commandPalette": [
         {
-          "command": "doubleClickOpen.openInDefaultApp",
+          "command": "doubleClickFromIde.openInDefaultApp",
           "when": "resourceScheme == file"
         }
       ]
