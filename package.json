@@ -32,6 +32,16 @@
         "command": "doubleClickOpen.openInDefaultApp",
         "title": "Open in Default App",
         "category": "Double Click Open"
+      },
+      {
+        "command": "doubleClickOpen.setAppPath",
+        "title": "Set App Path...",
+        "category": "Double Click Open"
+      },
+      {
+        "command": "doubleClickOpen.resetAppPath",
+        "title": "Reset App Path to Default",
+        "category": "Double Click Open"
       }
     ],
     "configuration": {
@@ -56,15 +66,32 @@
         },
         "doubleClickOpen.includedExtensions": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "default": [],
           "markdownDescription": "Only these extensions open externally on double-click (e.g. `[\".pdf\", \".png\"]`). Empty means every extension."
         },
         "doubleClickOpen.excludedExtensions": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "default": [],
           "markdownDescription": "Extensions that never open externally on double-click (e.g. `[\".ts\", \".md\"]`). Wins over `#doubleClickOpen.includedExtensions#`."
+        },
+        "doubleClickOpen.appPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to the app that opens files (e.g. `/Applications/Preview.app`, `C:\\\\Program Files\\\\IrfanView\\\\i_view64.exe`, `/usr/bin/gimp`). Empty means the system default app for each file extension. Use **Double Click Open: Set App Path...** to pick it."
+        },
+        "doubleClickOpen.appsByExtension": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "App path per extension, e.g. `{ \".psd\": \"/Applications/Adobe Photoshop 2026/Adobe Photoshop 2026.app\" }`. Wins over `#doubleClickOpen.appPath#`."
         }
       }
     },
@@ -74,6 +101,11 @@
           "command": "doubleClickOpen.openInDefaultApp",
           "when": "resourceScheme == file && !explorerResourceIsFolder",
           "group": "navigation@90"
+        },
+        {
+          "command": "doubleClickOpen.setAppPath",
+          "when": "resourceScheme == file && !explorerResourceIsFolder",
+          "group": "navigation@91"
         }
       ],
       "editor/title/context": [
@@ -81,6 +113,12 @@
           "command": "doubleClickOpen.openInDefaultApp",
           "when": "resourceScheme == file",
           "group": "1_open@90"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "doubleClickOpen.openInDefaultApp",
+          "when": "resourceScheme == file"
         }
       ]
     }

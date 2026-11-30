@@ -1,6 +1,15 @@
 import * as vscode from 'vscode';
+import { resetAppPath, setAppPath } from './appPathCommands';
+import { resolveAppPath } from './appResolver';
+import { readSettings } from './config';
 import { watchDoubleClicks, warnIfPreviewDisabled } from './doubleClickWatcher';
 import { openExternally } from './opener';
+
+/** Opens a file with the app from the settings, or the system default app. */
+function openWithConfiguredApp(uri: vscode.Uri): Promise<void> {
+  const settings = readSettings();
+  return openExternally(uri, resolveAppPath(uri.fsPath, settings.appPath, settings.appsByExtension));
+}
 
 export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
@@ -12,10 +21,12 @@ export function activate(context: vscode.ExtensionContext): void {
           void vscode.window.showInformationMessage('Double Click Open: no file selected.');
           return;
         }
-        return openExternally(target);
+        return openWithConfiguredApp(target);
       },
     ),
-    watchDoubleClicks((uri) => openExternally(uri)),
+    vscode.commands.registerCommand('doubleClickOpen.setAppPath', setAppPath),
+    vscode.commands.registerCommand('doubleClickOpen.resetAppPath', resetAppPath),
+    watchDoubleClicks(openWithConfiguredApp),
   );
   warnIfPreviewDisabled();
 }

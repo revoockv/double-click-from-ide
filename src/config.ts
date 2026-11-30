@@ -8,6 +8,8 @@ export interface Settings {
   readonly closeEditorAfterOpen: boolean;
   readonly includedExtensions: readonly string[];
   readonly excludedExtensions: readonly string[];
+  readonly appPath: string;
+  readonly appsByExtension: Readonly<Record<string, string>>;
 }
 
 export function readSettings(): Settings {
@@ -18,5 +20,13 @@ export function readSettings(): Settings {
     closeEditorAfterOpen: config.get<boolean>('closeEditorAfterOpen', true),
     includedExtensions: config.get<string[]>('includedExtensions', []),
     excludedExtensions: config.get<string[]>('excludedExtensions', []),
+    appPath: config.get<string>('appPath', ''),
+    appsByExtension: config.get<Record<string, string>>('appsByExtension', {}),
   };
+}
+
+export async function writeGlobal(key: string, value: unknown): Promise<void> {
+  await vscode.workspace
+    .getConfiguration(SECTION)
+    .update(key, value, vscode.ConfigurationTarget.Global);
 }
