@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- A double-click on a file that is already open in a normal tab is now caught: the tab is
+  reopened as a preview on the first click (`handleOpenTabs`).
+- A double-click on a preview that has been open for a long time is now caught as well.
+
+### Removed
+
+- `keepSingleClickTabs`. It made single-clicked files normal tabs, and later double-clicks on
+  them were lost.
+
 ## [0.3.0] - 2026-11-30
 
 ### Changed

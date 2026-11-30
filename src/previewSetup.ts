@@ -22,8 +22,7 @@ async function enablePreview(config: vscode.WorkspaceConfiguration): Promise<voi
 
 /**
  * Double-click detection needs editor preview. The first time it is off,
- * turn it on without asking so the extension works right after install;
- * `keepSingleClickTabs` keeps single clicks opening normal tabs. If the
+ * turn it on without asking so the extension works right after install. If the
  * user turns preview off again later, ask instead of overriding them.
  */
 export async function ensurePreviewEnabled(context: vscode.ExtensionContext): Promise<void> {
@@ -33,22 +32,18 @@ export async function ensurePreviewEnabled(context: vscode.ExtensionContext): Pr
     return;
   }
 
-  const singleClick = settings.keepSingleClickTabs
-    ? 'Single clicks still open normal tabs.'
-    : 'Single-click tabs are replaced by the next click.';
-
   if (!context.globalState.get<boolean>(AUTO_ENABLED_KEY)) {
     await enablePreview(config);
     await context.globalState.update(AUTO_ENABLED_KEY, true);
     void vscode.window.showInformationMessage(
-      `Double Click Open turned on editor preview to detect double-clicks. ${singleClick}`,
+      'Double Click Open turned on editor preview to detect double-clicks.',
     );
     return;
   }
 
   const enable = 'Enable';
   const choice = await vscode.window.showWarningMessage(
-    `Double-click opening is paused: editor preview ("workbench.editor.enablePreview") is off. ${singleClick}`,
+    'Double-click opening is paused: editor preview ("workbench.editor.enablePreview") is off.',
     enable,
     'Not Now',
   );
