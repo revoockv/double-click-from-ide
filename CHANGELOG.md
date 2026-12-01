@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-01
+
+### Changed
+
+- README: an **Install from VS Code Marketplace** button, version and installs badges, and install
+  steps that start with the Marketplace.
+
 ## [0.1.1] - 2026-12-01
 
 ### Fixed
