@@ -4,6 +4,16 @@
 
 # Double Click from IDE
 
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=revoockv.double-click-from-ide"><img src="https://img.shields.io/badge/Install_from-VS_Code_Marketplace-007ACC?style=for-the-badge" alt="Install from VS Code Marketplace"></a>
+</p>
+
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=revoockv.double-click-from-ide"><img src="https://vsmarketplacebadges.dev/version/revoockv.double-click-from-ide.svg" alt="Marketplace version"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=revoockv.double-click-from-ide"><img src="https://vsmarketplacebadges.dev/installs/revoockv.double-click-from-ide.svg" alt="Marketplace installs"></a>
+  <a href="https://github.com/revoockv/double-click-from-ide/actions/workflows/ci.yml"><img src="https://github.com/revoockv/double-click-from-ide/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+</p>
+
 Double-click a file in the VS Code sidebar file tree to open it right away in the app your
 system uses for that file type. Nothing else opens in between: no file manager, no
 Windows Explorer, no Finder. A `.pdf` opens in your PDF viewer, a `.psd` in Photoshop, a `.docx` in Word. You can
@@ -17,23 +27,29 @@ also pick an app yourself, either for all files or for one extension.
 
 ## Installation
 
-**From GitHub Releases (VS Code and any VS Code-based editor):**
+**From the VS Code Marketplace (recommended):**
+
+- Click **Install** on the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=revoockv.double-click-from-ide), or
+- in VS Code, open the Extensions view (`Cmd+Shift+X` / `Ctrl+Shift+X`), search for
+  **Double Click from IDE** and click **Install**, or
+- run:
+  ```sh
+  code --install-extension revoockv.double-click-from-ide
+  ```
+
+It works right away, with nothing to set up. VS Code updates it automatically.
+
+**From GitHub Releases (any VS Code-based editor, e.g. Cursor or VSCodium):**
 
 1. Download `double-click-from-ide-vX.Y.Z.vsix` from the latest release at
    <https://github.com/revoockv/double-click-from-ide/releases>.
-2. In VS Code, open the Extensions view (`Cmd+Shift+X` / `Ctrl+Shift+X`), click `···` and choose
-   **Install from VSIX...**, then pick the downloaded file. Or run:
+2. In the Extensions view, click `···`, choose **Install from VSIX...** and pick the file. Or run:
    ```sh
    code --install-extension double-click-from-ide-vX.Y.Z.vsix
    ```
 3. Reload the window (**Developer: Reload Window**).
 
-**From Open VSX (Cursor, VSCodium, Windsurf, Gitpod and other editors that use Open VSX):**
-search for **Double Click from IDE** in the Extensions view, or open
-<https://open-vsx.org/extension/revoockv/double-click-from-ide>.
-
-Releases from GitHub are not updated automatically. To update, install the new `.vsix` the same
-way.
+A `.vsix` installed this way is not updated automatically. To update, install the new one.
 
 ## How it works
 
@@ -191,12 +207,11 @@ One-time setup:
       ```
    4. In the GitHub repository, go to **Settings → Secrets and variables → Actions** and add
       `OVSX_PAT` with the token.
-3. **VS Code Marketplace** (optional, needs a Microsoft account):
-   1. Create the publisher `revoockv` at <https://marketplace.visualstudio.com/manage>.
-   2. Create an Azure DevOps personal access token:
-      - Organization: **All accessible organizations**
-      - Scope: **Marketplace → Manage**
-   3. Add it as the `VSCE_PAT` secret.
+3. **VS Code Marketplace**: the publisher `revoockv` exists at
+   <https://marketplace.visualstudio.com/manage>. Each release's `.vsix` is uploaded there by
+   hand (see below), because a `VSCE_PAT` token needs an Azure DevOps organization, which now
+   requires an Azure subscription. If you add a `VSCE_PAT` secret later, the workflow publishes
+   to the Marketplace by itself.
 
 Each secret is optional: the workflow skips any store whose secret is not set.
 
@@ -212,6 +227,10 @@ Each release:
    - creates the GitHub release with the `.vsix`;
    - publishes to Open VSX (`OVSX_PAT`) and to the Marketplace (`VSCE_PAT`), if their secrets
      are set.
+5. Without `VSCE_PAT`: download the `.vsix` from the GitHub release, open
+   <https://marketplace.visualstudio.com/manage/publishers/revoockv>, choose **···** → **Update**
+   next to the extension and upload the file. The new version appears in VS Code after it is
+   verified, usually within minutes.
 
 ## License
 
