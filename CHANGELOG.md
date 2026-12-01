@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-01
+
 ### Fixed
 
 - Windows: files did not open at all, not even from the right-click menu. The extension now waits
